@@ -422,3 +422,108 @@ FastAPI Application (api/main.py)
 *Execra — Execute without boundaries.*
 
 </div>
+
+---
+
+
+
+## 📊 Visual Data Flow Diagrams
+
+> The following Mermaid diagrams visually show how data flows between modules.
+
+---
+### 1. Full Pipeline Data Flow
+
+```mermaid
+flowchart LR
+    subgraph Perception
+        B1[ScreenCapture]
+        B2[CameraFeed]
+    end
+
+    subgraph Processing
+        C1[OCR]
+        C2[CodeTracer]
+        C3[YOLO]
+        C4[TaskRecognizer]
+    end
+
+    subgraph Intelligence
+        D1[ErrorDetector]
+        D2[IntelligenceCore]
+    end
+
+    B1 -->|raw screenshot| C1
+    B2 -->|video stream| C3
+    C1 -->|extracted text| C2
+    C2 -->|code tokens| D1
+    C3 -->|detected objects| C4
+    C4 -->|task context| D2
+    D1 -->|error signals| D2
+    D2 -->|response| Output([Output])
+```
+
+---
+
+### 2. Digital Domain Module Interactions
+
+```mermaid
+flowchart LR
+    A[ScreenCapture] -->|screenshot| B[OCR]
+    B -->|raw text| C[CodeTracer]
+    C -->|AST / tokens| D[ErrorDetector]
+    D -->|errors + location| E[IntelligenceCore]
+```
+
+---
+
+### 3. Physical Domain Module Interactions
+
+```mermaid
+flowchart LR
+    A[CameraFeed] -->|RGB frames| B[YOLO]
+    B -->|bounding boxes + labels| C[TaskRecognizer]
+    C -->|task type + confidence| D[IntelligenceCore]
+```
+---
+
+### 4. WebSocket Message Lifecycle
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant WS as WebSocket Server
+    participant H as Event Handler
+    participant IC as IntelligenceCore
+    participant B as Broadcast
+
+    C->>WS: connect()
+    WS-->>C: connection_ack
+    C->>WS: client_event {type, payload, session_id}
+    WS->>H: route_event(event)
+    H->>IC: process(payload)
+    IC-->>H: response {result, confidence}
+    H->>B: prepare_broadcast(response)
+    B-->>C: broadcast {event_type, data, timestamp}
+    C->>WS: disconnect()
+    WS-->>B: notify_disconnect(session_id)
+```
+
+---
+
+### 5. Session Context State Machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> created : session initiated
+    created --> active : first user action
+    active --> step_advanced : step triggered
+    step_advanced --> active : awaiting next input
+    active --> expired : timeout / inactivity
+    step_advanced --> expired : timeout during step
+    expired --> reset : user or system reset
+    reset --> created : new session started
+    active --> [*] : user ends session
+    expired --> [*] : session purged
+```
